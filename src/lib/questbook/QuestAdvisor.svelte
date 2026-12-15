@@ -26,6 +26,9 @@
     ),
   );
   const recommended = $derived.by(() => {
+    const prerequisitePool = missingPrerequisites
+      .map((entry) => entry.quest)
+      .filter((entry): entry is Quest => Boolean(entry));
     const chapter = repository.chapters.get(questbook.chapterId);
     const chapterIds = new Set(chapter?.quests.map((placement) => placement.id) ?? []);
     const available = repository.pack.quests.filter(
@@ -35,18 +38,20 @@
         !questProgress.isCompleted(candidate.id) &&
         candidate.requirements.every((requirement) => questProgress.isCompleted(requirement.id)),
     );
-    const pool = available.length > 0 ? available : repository.pack.quests.filter(
+    const fallback = available.length > 0 ? available : repository.pack.quests.filter(
       (candidate) =>
         candidate.id !== quest.id &&
         !questProgress.isCompleted(candidate.id) &&
         candidate.requirements.every((requirement) => questProgress.isCompleted(requirement.id)),
     );
+    const pool = prerequisitePool.length > 0 ? prerequisitePool : fallback;
     return pool
       .map((candidate) => ({
         quest: candidate,
         unlocks: repository.pack.quests.filter((other) =>
           other.requirements.some((requirement) => requirement.id === candidate.id),
         ).length,
+        isPrerequisite: prerequisitePool.length > 0,
       }))
       .sort((a, b) => b.unlocks - a.unlocks)[0];
   });
@@ -114,7 +119,7 @@
   {#if recommended}
     <div class="advisor-block recommendation">
       <h3>Полезный следующий шаг</h3>
-      <p>Из доступных квестов помощник выбирает тот, который открывает больше других заданий по зависимостям.</p>
+      <p>{recommended.isPrerequisite ? 'Сначала закрой эту недостающую зависимость: она открывает больше других заданий.' : 'Из доступных квестов помощник выбирает тот, который открывает больше других заданий по зависимостям.'}</p>
       <div class="recommended-quest">
         <QuestIcon entry={repository.items.get(recommended.quest.icon.goodsId)} entries={repository.items} size={36} />
         <div>
