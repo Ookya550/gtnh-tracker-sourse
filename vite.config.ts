@@ -132,9 +132,9 @@ export default defineConfig({
         'assets/gtnh-logo-192.png',
       ],
       manifest: {
-        name: 'GTNH Recipe Browser',
-        short_name: 'GTNH Recipes',
-        description: 'A fast, offline-friendly GTNH recipe browser',
+        name: 'GTNH Tracker',
+        short_name: 'GTNH Tracker',
+        description: 'Track GTNH quest progress with the original quest book and planning tips',
         theme_color: '#17181b',
         background_color: '#111214',
         display: 'standalone',
