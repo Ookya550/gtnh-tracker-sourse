@@ -43,6 +43,7 @@
   } from './lib/shell/navigation';
   import type { CatalogEntry, RecipeView, SpecialScope } from './lib/types';
 
+  let welcomeOpen = $state(true);
   let datasetLoadSequence = 0;
   let repository = $state<DatasetRepository | null>(null);
   provideCatalogEntrySource(() =>
@@ -741,6 +742,17 @@
   </Feedback>
 </div>
 
+{#if welcomeOpen}
+  <div class="welcome-backdrop">
+    <section class="welcome-panel" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+      <div class="welcome-heart" aria-hidden="true">💜</div>
+      <h2 id="welcome-title">Здравствуйте! Это ваш помощник для прохождения GTNH!</h2>
+      <p>Отмечайте выполненные квесты, следите за общим прогрессом и смотрите подсказки: что подготовить, какие задания открыть и в каком порядке удобнее двигаться.</p>
+      <button class="mc-button welcome-start" onclick={() => (welcomeOpen = false)}>Начать прохождение</button>
+    </section>
+  </div>
+{/if}
+
 {#if datasetManager.open}
   <DatasetManager
     datasets={datasetManager.datasets}
@@ -762,3 +774,43 @@
 {/if}
 
 <ItemTouchOverlay />
+
+<style>
+  .welcome-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: #08090bdc;
+    backdrop-filter: blur(5px);
+  }
+  .welcome-panel {
+    width: min(520px, 100%);
+    padding: 30px;
+    border: 1px solid #70558f;
+    background: linear-gradient(145deg, #24202d, #15171c 70%);
+    box-shadow: 0 18px 70px #000b;
+    color: #e2dfeb;
+    text-align: center;
+  }
+  .welcome-heart { margin-bottom: 12px; font-size: 34px; }
+  .welcome-panel h2 {
+    margin: 0;
+    color: #eadfff;
+    font: 20px Minecraft, sans-serif;
+    line-height: 1.5;
+  }
+  .welcome-panel p {
+    margin: 14px 0 22px;
+    color: #b6b1c0;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .welcome-start { min-height: 42px; padding: 9px 22px; }
+  @media (max-width: 600px) {
+    .welcome-panel { padding: 22px 18px; }
+    .welcome-panel h2 { font-size: 17px; }
+  }
+</style>
