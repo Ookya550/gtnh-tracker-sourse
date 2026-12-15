@@ -3,13 +3,15 @@
   import QuestText from './QuestText.svelte';
   import type { Quest } from './types';
   import type { QuestRepository } from './repository';
+  import type { RecipeView } from '../types';
   import { questProgress } from './progress.svelte';
   import { questbook } from './state.svelte';
 
-  let { quest, repository, openQuest }: {
+  let { quest, repository, openQuest, navigate }: {
     quest: Quest;
     repository: QuestRepository;
     openQuest: (id: string) => void;
+    navigate: (id: string, view: RecipeView) => void;
   } = $props();
 
   const prerequisites = $derived(
@@ -104,11 +106,16 @@
           {#if section.itemLogic === 'OR'}<small>Один из вариантов</small>{/if}
           <div class="task-items">
             {#each section.items as item, itemIndex (quest.id + ':' + index + ':' + item.goodsId + ':' + itemIndex)}
-              <div class="task-item">
+              <button
+                class="task-item"
+                disabled={!repository.items.has(item.goodsId)}
+                title="Открыть рецепты предмета"
+                onclick={() => navigate(repository.destination(item.goodsId), 'recipes')}
+              >
                 <QuestIcon entry={repository.items.get(item.goodsId)} entries={repository.items} size={28} />
                 <span>{repository.items.get(item.goodsId)?.name ?? item.name ?? item.label ?? item.goodsId}</span>
-                {#if item.amount && item.amount > 1}<small>×{item.amount}</small>{/if}
-              </div>
+                {#if item.amount && item.amount > 1}<small>×{item.amount}</small>{:else if item.minAmount || item.maxAmount}<small>×{item.minAmount ?? '?'}–{item.maxAmount ?? '?'}</small>{/if}
+              </button>
             {/each}
           </div>
         </div>
@@ -174,7 +181,8 @@
   .task-item-group > strong { display: block; font-size: 12px; color: #c7c2d0; }
   .task-item-group > small { display: block; margin-top: 3px; }
   .task-items { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 7px; }
-  .task-item { display: flex; align-items: center; gap: 6px; max-width: 240px; padding: 5px 7px; border: 1px solid #403b49; background: #111216; font-size: 12px; }
+  .task-item { display: flex; align-items: center; gap: 6px; max-width: 240px; padding: 5px 7px; border: 1px solid #403b49; background: #111216; color: #d7d4df; font: inherit; font-size: 12px; text-align: left; cursor: pointer; }
+  .task-item:disabled { opacity: 0.55; cursor: default; }
   .task-item span { overflow-wrap: anywhere; }
   .task-item small { color: #a9a0b7; white-space: nowrap; }
   .recommended-quest { display: flex; align-items: center; gap: 10px; margin-top: 9px; }
