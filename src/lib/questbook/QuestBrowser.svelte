@@ -370,6 +370,7 @@
   .chapter-title {
     padding: 14px 20px;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 15px;
     border-bottom: 1px solid #373a3e;
