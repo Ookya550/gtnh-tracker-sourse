@@ -11,6 +11,7 @@
   import QuestIcon from './QuestIcon.svelte';
   import QuestSearch from './QuestSearch.svelte';
   import { questbook } from './state.svelte';
+  import { questProgress } from './progress.svelte';
   import { plainQuestText } from './text';
   let {
     recipeVersion,
@@ -27,11 +28,18 @@
   let viewed = '';
   let editedQuery = $state<string>();
   let mapFullscreen = false;
+  let completionFilter = $state<'all' | 'todo' | 'done'>('all');
+  const completedCount = $derived(repository ? questProgress.completedCount(repository.pack.quests.map((entry) => entry.id)) : 0);
+  const completionPercent = $derived(repository?.pack.quests.length ? Math.round((completedCount / repository.pack.quests.length) * 100) : 0);
+  const chapterCompletedCount = $derived(chapter ? questProgress.completedCount(chapter.quests.map((entry) => entry.id)) : 0);
   function reportFullscreen(enabled: boolean, trigger: string) {
     if (mapFullscreen === enabled) return;
     mapFullscreen = enabled;
     trackEvent('quest_map_fullscreen', { enabled, trigger });
   }
+  $effect(() => {
+    if (questbook.status === 'ready' && questbook.version) questProgress.load(questbook.version);
+  });
   $effect(() => {
     if (questbook.status !== 'ready' || quest || questbook.query.trim() || !chapter)
       reportFullscreen(false, 'navigation');
@@ -169,6 +177,11 @@
               >{repository.pack.quests.length.toLocaleString()}</data
             > Quests
           </p>
+          <div class="tracker-progress" aria-label={`Overall progress: ${completedCount} of ${repository.pack.quests.length} quests completed`}>
+            <div class="tracker-progress-label"><span>Прогресс</span><strong>{completedCount} / {repository.pack.quests.length}</strong></div>
+            <div class="tracker-progress-track"><span style:width={`${completionPercent}%`}></span></div>
+            <small>{completionPercent}% выполнено</small>
+          </div>
           <div class="desktop-search"><QuestSearch query={questbook.query} change={search} /></div>
           <div class="chapter-list">
             {#each repository.pack.chapters as line (line.id)}
@@ -246,10 +259,16 @@
                 /></span
               >
               <h1><QuestText text={chapter.name} /></h1>
-              <small>{chapter.quests.length} quests</small>
+              <small>{chapterCompletedCount} / {chapter.quests.length} выполнено</small>
+              <div class="completion-filters" role="group" aria-label="Фильтр выполненных квестов">
+                <button class:active={completionFilter === 'all'} onclick={() => (completionFilter = 'all')}>Все</button>
+                <button class:active={completionFilter === 'todo'} onclick={() => (completionFilter = 'todo')}>Осталось</button>
+                <button class:active={completionFilter === 'done'} onclick={() => (completionFilter = 'done')}>Готово</button>
+              </div>
             </div>
             {#key chapter.id}<QuestCanvas
                 {reportFullscreen}
+                {completionFilter}
                 {chapter}
                 {repository}
                 preview={pointerPreview}
@@ -292,6 +311,26 @@
   .desktop-search {
     margin: 4px 12px 12px;
   }
+  .tracker-progress {
+    margin: 0 14px 14px;
+    padding: 10px;
+    border: 1px solid #373a3e;
+    background: #17191d;
+  }
+  .tracker-progress-label {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    color: #b7bbc2;
+    font-size: 11px;
+  }
+  .tracker-progress-label strong { color: #d7c2fa; font-variant-numeric: tabular-nums; }
+  .tracker-progress-track { height: 6px; margin: 7px 0 4px; background: #303238; overflow: hidden; }
+  .tracker-progress-track span { display: block; height: 100%; background: #9673c7; transition: width 180ms ease; }
+  .tracker-progress small { color: #858b95; font-size: 10px; }
+  .completion-filters { display: flex; gap: 4px; margin-left: auto; }
+  .completion-filters button { padding: 6px 9px; border: 1px solid #41434a; background: #17191d; color: #aeb3bb; cursor: pointer; font-size: 11px; }
+  .completion-filters button.active { border-color: #9c7bc8; color: #e2d4f8; background: #30263d; }
   .quest-message button {
     background: none;
     border: 0;
