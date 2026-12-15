@@ -86,6 +86,22 @@
     dragging = $state(false);
   const pointers = new Map<number, { x: number; y: number; startX: number; startY: number }>();
   let suppressClickUntil = 0;
+  let contextMenu = $state<{ id: string; x: number; y: number } | undefined>();
+  function openQuestContextMenu(event: MouseEvent, id: string) {
+    event.preventDefault();
+    event.stopPropagation();
+    clearPreview();
+    contextMenu = {
+      id,
+      x: Math.min(event.clientX, window.innerWidth - 170),
+      y: Math.min(event.clientY, window.innerHeight - 64),
+    };
+  }
+  function toggleQuestFromContextMenu() {
+    if (!contextMenu) return;
+    questProgress.toggle(contextMenu.id);
+    contextMenu = undefined;
+  }
   const bounds = $derived(questBounds(chapter));
   const edges = $derived(questEdges(chapter, repository.quests));
   const visibleQuestIds = $derived(new Set(chapter.quests.filter((placement) => {
@@ -218,6 +234,11 @@
     if (!pointers.size) dragging = false;
   }
   function key(event: KeyboardEvent) {
+    if (event.key === 'Escape' && contextMenu) {
+      contextMenu = undefined;
+      event.stopPropagation();
+      return;
+    }
     if (event.key === 'Escape' && fullscreen) {
       void toggleFullscreen('keyboard');
       return;
@@ -252,6 +273,10 @@
 
 <svelte:window
   onkeydown={(event) => {
+    if (event.key === 'Escape' && contextMenu) {
+      contextMenu = undefined;
+      return;
+    }
     if (event.key === 'Escape' && fullscreen && event.target !== element)
       void toggleFullscreen('keyboard');
   }}
@@ -317,7 +342,10 @@
     tabindex="0"
     aria-label="Quest map. Drag to pan, scroll or pinch to zoom. Arrow keys pan; plus and minus zoom; zero fits."
     use:wheelZoom
-    onpointerdown={down}
+    onpointerdown={(event) => {
+      if (event.button === 0) contextMenu = undefined;
+      down(event);
+    }}
     onpointermove={move}
     onpointerup={up}
     onpointercancel={up}
@@ -374,7 +402,7 @@
             }}
             onfocus={(event) => focusQuest(quest.id, event)}
             onblur={clearPreview}
-            oncontextmenu={(event) => event.preventDefault()}
+            oncontextmenu={(event) => openQuestContextMenu(event, quest.id)}
             onclick={(event) => {
               if (Date.now() > suppressClickUntil) activate(quest.id, event);
             }}
@@ -397,6 +425,23 @@
       {/each}
     </div>
   </div>
+  {#if contextMenu}
+    {@const contextQuest = repository.quests.get(contextMenu.id)}
+    {#if contextQuest}
+      <div
+        class="quest-context-menu"
+        role="menu"
+        aria-label="Действия с квестом"
+        style:left={`${contextMenu.x}px`}
+        style:top={`${contextMenu.y}px`}
+        onpointerdown={(event) => event.stopPropagation()}
+      >
+        <button role="menuitem" onclick={toggleQuestFromContextMenu}>
+          {questProgress.isCompleted(contextMenu.id) ? 'Снять отметку' : 'Пройден ✓'}
+        </button>
+      </div>
+    {/if}
+  {/if}
   <p class="canvas-hint">Drag to pan · Scroll or pinch to zoom</p>
 </section>
 
@@ -589,6 +634,31 @@
     height: 12px;
     image-rendering: pixelated;
     filter: drop-shadow(1px 1px #000);
+  }
+  .quest-context-menu {
+    position: fixed;
+    z-index: 20;
+    min-width: 150px;
+    padding: 4px;
+    border: 1px solid #6d5b82;
+    background: #211d29;
+    box-shadow: 3px 3px 0 #0009;
+  }
+  .quest-context-menu button {
+    display: block;
+    width: 100%;
+    padding: 9px 12px;
+    border: 0;
+    background: transparent;
+    color: #e7def4;
+    text-align: left;
+    font: 13px Minecraft, sans-serif;
+    cursor: pointer;
+  }
+  .quest-context-menu button:hover,
+  .quest-context-menu button:focus-visible {
+    background: #46365b;
+    outline: none;
   }
   .canvas-hint {
     position: absolute;
