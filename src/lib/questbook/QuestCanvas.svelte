@@ -3,6 +3,7 @@
   import QuestIcon from './QuestIcon.svelte';
   import { questPreview } from './preview.svelte';
   import { questbook } from './state.svelte';
+  import { questProgress } from './progress.svelte';
   import { focusedQuestCamera, placementVisible, questBounds, questEdges } from './layout';
   import { plainQuestText } from './text';
   import type { QuestChapter } from './types';
@@ -16,8 +17,10 @@
     clearPreview,
     pointerKind,
     reportFullscreen,
+    completionFilter = 'all',
   }: {
     reportFullscreen: (enabled: boolean, trigger: string) => void;
+    completionFilter?: 'all' | 'todo' | 'done';
     chapter: QuestChapter;
     repository: QuestRepository;
     preview: (id: string, event: PointerEvent) => void;
@@ -85,6 +88,10 @@
   let suppressClickUntil = 0;
   const bounds = $derived(questBounds(chapter));
   const edges = $derived(questEdges(chapter, repository.quests));
+  const visibleQuestIds = $derived(new Set(chapter.quests.filter((placement) => {
+    const completed = questProgress.isCompleted(placement.id);
+    return completionFilter === 'all' || (completionFilter === 'done' ? completed : !completed);
+  }).map((placement) => placement.id)));
   const previewedQuest = $derived.by(() => {
     const current = questPreview.current;
     return current?.node.closest('.quest-canvas') === element ? current?.id : undefined;
@@ -92,7 +99,9 @@
   const visibleEdges = $derived(
     edges.filter(
       (edge) =>
-        edge.type !== 'implicit' || edge.from === previewedQuest || edge.to === previewedQuest,
+        visibleQuestIds.has(edge.from) &&
+        visibleQuestIds.has(edge.to) &&
+        (edge.type !== 'implicit' || edge.from === previewedQuest || edge.to === previewedQuest),
     ),
   );
   let previousWidth = 0,
@@ -339,11 +348,12 @@
       </svg>
       {#each chapter.quests as placement (placement.id)}
         {@const quest = repository.quests.get(placement.id)!}
-        {#if placementVisible(placement, camera.x, camera.y, camera.zoom, width, height)}
+        {#if visibleQuestIds.has(placement.id) && placementVisible(placement, camera.x, camera.y, camera.zoom, width, height)}
           <button
             class="quest-node"
             class:main-quest={quest.main}
             class:secret={quest.secret}
+            class:completed={questProgress.isCompleted(quest.id)}
             class:located={highlighted === quest.id}
             data-quest={quest.id}
             aria-label={`${plainQuestText(quest.name)}${quest.secret ? ' (Secret quest)' : ''}`}
@@ -517,6 +527,26 @@
     image-rendering: pixelated;
     filter: brightness(0.5);
     pointer-events: none;
+  }
+  .quest-node.completed::before {
+    filter: brightness(0.9) saturate(0.75);
+  }
+  .quest-node.completed::after {
+    content: '✓';
+    position: absolute;
+    right: -3px;
+    bottom: -3px;
+    display: grid;
+    place-items: center;
+    width: 15px;
+    height: 15px;
+    border: 1px solid #b7d4a0;
+    border-radius: 50%;
+    background: #355b31;
+    color: #f0ffe6;
+    font: bold 11px sans-serif;
+    line-height: 1;
+    z-index: 2;
   }
   .quest-node.located::before {
     background-image: var(--quest-highlight-frame);
