@@ -126,14 +126,14 @@
   {#if recommended}
     <div class="advisor-block recommendation">
       <h3>Полезный следующий шаг</h3>
-      <p>{recommended.isPrerequisite ? 'Сначала закрой эту недостающую зависимость: она открывает больше других заданий.' : 'Из доступных квестов помощник выбирает тот, который открывает больше других заданий по зависимостям.'}</p>
+      <p>{recommended.isPrerequisite ? 'Сначала закрой эту недостающую зависимость: она напрямую открывает больше других квестов.' : 'Из доступных квестов помощник выбирает тот, который напрямую открывает больше других квестов.'}</p>
       <div class="recommended-quest">
         <QuestIcon entry={repository.items.get(recommended.quest.icon.goodsId)} entries={repository.items} size={36} />
         <div>
           <button class="quest-link" onclick={() => openQuest(recommended.quest.id)}>
             <QuestText text={recommended.quest.name} />
           </button>
-          <small>Открывает следующих квестов: {recommended.unlocks}</small>
+          <small>Прямых зависимых квестов: {recommended.unlocks}</small>
         </div>
       </div>
     </div>
