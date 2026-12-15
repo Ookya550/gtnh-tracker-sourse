@@ -65,7 +65,7 @@
       </div>
       <details class="quest-advisor-details">
         <summary>Советы помощника 💜</summary>
-        <QuestAdvisor {quest} {repository} {openQuest} />
+        <QuestAdvisor {quest} {repository} {openQuest} {navigate} />
       </details>
       <section class="quest-rewards" aria-label="Quest rewards">
         <h2>Rewards</h2>
