@@ -1,15 +1,19 @@
-# GTNH Recipe Browser
+# GTNH Tracker
 
-[Open the browser](https://dacurse.github.io/gtnh-recipe-browser/)
+A personal progression tracker built on the original GTNH Recipe Browser for GregTech: New Horizons.
 
-An out-of-game recipe and quest browser for GregTech: New Horizons.
+- **Original Quest Book.** The source quest names, descriptions, tasks, rewards, dependencies, item icons, and chapter layouts are preserved.
+- **Progress tracking.** Mark quests complete, filter completed and remaining quests, and track overall and per-chapter progress. Progress is saved locally in this browser and separately for each quest-book version.
+- **Quest assistant.** See unfinished prerequisites, actual task items, quests unlocked next, and a dependency-based suggestion for what to complete next.
+- **Recipe browser.** Search items and fluids, inspect machine recipes, and explore recipe chains.
+- **Offline browsing.** Choose a GTNH version and download its dataset for use without a connection.
 
 - **Item catalogue.** Searchable items and fluids with tooltips, machine-specific recipe layouts, and Recipes, Usages, and Machine Usages tabs.
 - **Recipe Finder.** Add any known inputs or outputs to find matching recipes across machines. Switch to **Recipe Chain** to explore a sequence of recipes from a starting ingredient to a target.
 - **Quest Book.** Browse the GTNH quest book.
 - **Offline browsing.** Choose a GTNH version from the version menu and download its dataset for use without a connection.
 
-The site uses analytics to understand which features people use.
+The upstream analytics integration remains part of the original browser. Quest completion data is stored locally in the browser and is not synced to GitHub.
 
 ## Development
 
