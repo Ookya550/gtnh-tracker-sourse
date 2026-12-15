@@ -3,6 +3,8 @@
   import QuestText from './QuestText.svelte';
   import QuestSection from './QuestSection.svelte';
   import QuestVersionComparison from './QuestVersionComparison.svelte';
+  import QuestAdvisor from './QuestAdvisor.svelte';
+  import { questProgress } from './progress.svelte';
   import BackIcon from '../ui/BackIcon.svelte';
   import { swipeBack } from '../ui/swipeBack';
   import type { Quest } from './types';
@@ -22,6 +24,7 @@
     navigate: (id: string, view: RecipeView) => void;
   } = $props();
   let viewportWidth = $state(0);
+  const completed = $derived(questProgress.isCompleted(quest.id));
 </script>
 
 <svelte:window bind:innerWidth={viewportWidth} />
@@ -39,6 +42,12 @@
       <h1><QuestText text={quest.name} /></h1>
       {#if quest.secret}<small>Secret quest</small>{/if}
     </div>
+    <button
+      class="mc-button quest-completion"
+      class:completed
+      aria-pressed={completed}
+      onclick={() => questProgress.toggle(quest.id)}
+    >{completed ? 'Выполнен ✓' : 'Отметить выполненным'}</button>
     {#key repository.version + quest.id}
       <QuestVersionComparison id={quest.id} {repository} />
     {/key}
@@ -54,6 +63,10 @@
           images={repository.pack.images}
         />
       </div>
+      <details class="quest-advisor-details">
+        <summary>Советы помощника 💜</summary>
+        <QuestAdvisor {quest} {repository} {openQuest} />
+      </details>
       <section class="quest-rewards" aria-label="Quest rewards">
         <h2>Rewards</h2>
         {#each quest.rewards as section, index (`${quest.id}:${index}`)}<QuestSection
@@ -115,6 +128,31 @@
     flex: 1;
     min-width: 0;
   }
+  .quest-completion {
+    flex: none;
+    min-height: 40px;
+    padding: 8px 12px;
+    white-space: nowrap;
+  }
+  .quest-completion.completed {
+    color: #b8d7a8;
+    border-color: #66835b;
+  }
+  .quest-advisor-details {
+    flex: none;
+    border-top: 1px solid #373a3e;
+    border-bottom: 1px solid #373a3e;
+  }
+  .quest-advisor-details > summary {
+    padding: 11px 20px;
+    color: #d7c2fa;
+    cursor: pointer;
+    font: 14px Minecraft;
+  }
+  .quest-advisor-details[open] {
+    overflow: auto;
+    max-height: 48%;
+  }
   h2 {
     font: 18px Minecraft;
     color: #c8b98d;
@@ -170,6 +208,12 @@
     .quest-title {
       padding: 8px 12px;
       gap: 8px;
+    }
+    .quest-completion {
+      max-width: 116px;
+      white-space: normal;
+      font-size: 11px;
+      padding: 6px;
     }
     .quest-back {
       width: 44px;
