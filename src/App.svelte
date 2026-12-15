@@ -567,12 +567,12 @@
 <svelte:head
   ><title
     >{questsOpen
-      ? 'Questbook Browser - GTNH Recipe Browser'
+      ? 'Questbook - GTNH Tracker'
       : finderOpen
-        ? 'Recipe finder - GTNH Recipe Browser'
+        ? 'Recipe finder - GTNH Tracker'
         : itemOverviewSelected && detailsOpen
-          ? `${itemOverviewSelected.name} - GTNH Recipe Browser`
-          : 'GTNH Recipe Browser'}</title
+          ? `${itemOverviewSelected.name} - GTNH Tracker`
+          : 'GTNH Tracker'}</title
   ></svelte:head
 >
 
